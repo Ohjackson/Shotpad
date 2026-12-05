@@ -1,0 +1,54 @@
+/* Menu bar */
+"Show/Hide Screenshots (%@)" = "스크린샷 보기/숨기기 (%@)";
+"Open Folder in Finder" = "Finder에서 폴더 열기";
+"Settings… (⌘,)" = "설정… (⌘,)";
+"Open at Login" = "로그인 시 열기";
+"Quit" = "종료";
+"Couldn't change the login item" = "로그인 항목을 바꾸지 못했습니다";
+"Couldn't use %@" = "%@ 단축키를 쓸 수 없습니다";
+"Another app already uses this shortcut. Pick another one in Settings." = "다른 앱이 이미 이 단축키를 쓰고 있습니다. 설정에서 다른 단축키를 고르세요.";
+
+/* Panel */
+"Screenshots" = "스크린샷";
+"Settings (⌘,)" = "설정 (⌘,)";
+"1 item" = "1개";
+"%lld items" = "%lld개";
+"%lld of %lld selected" = "%2$lld개 중 %1$lld개 선택";
+"Space Quick Look · drag to share · ⌘C copy · ⌘⌫ Trash" = "Space 미리보기 · 끌어서 보내기 · ⌘C 복사 · ⌘⌫ 휴지통";
+"The folder %@ doesn't exist.\nChoose another one in Settings (⌘,)." = "%@ 폴더가 없습니다.\n설정(⌘,)에서 다른 폴더를 고르세요.";
+"No screenshots yet.\nPress ⌘⇧4 to take one: it shows up here." = "아직 스크린샷이 없습니다.\n⌘⇧4로 찍으면 바로 여기에 나타납니다.";
+
+/* Context menu */
+"Open" = "열기";
+"Quick Look" = "훑어보기";
+"Copy" = "복사";
+"Copy %lld Items" = "%lld개 항목 복사";
+"Copy Path" = "경로 복사";
+"Show in Finder" = "Finder에서 보기";
+"Move to Trash" = "휴지통으로 이동";
+
+/* Settings */
+"Folder" = "폴더";
+"Watch" = "보여 줄 폴더";
+"Choose…" = "선택…";
+"Choose" = "선택";
+"Choose the folder Shotpad shows." = "Shotpad에서 보여 줄 폴더를 고르세요.";
+"Save macOS Screenshots Here" = "macOS 스크린샷을 이 폴더에 저장";
+"✓ macOS already saves screenshots to this folder." = "✓ macOS가 이미 이 폴더에 스크린샷을 저장합니다.";
+"macOS now saves screenshots to %@." = "지금 macOS는 스크린샷을 %@에 저장합니다.";
+"the Desktop" = "데스크탑";
+"Save screenshots to %@?" = "스크린샷을 %@에 저장할까요?";
+"Shotpad runs `defaults write com.apple.screencapture location` and restarts the menu bar (SystemUIServer). ⌘⇧3, ⌘⇧4 and ⌘⇧5 then save here." = "Shotpad가 `defaults write com.apple.screencapture location`을 실행하고 메뉴 막대(SystemUIServer)를 다시 시작합니다. 그 뒤로 ⌘⇧3, ⌘⇧4, ⌘⇧5가 이 폴더에 저장합니다.";
+"Change" = "바꾸기";
+"Cancel" = "취소";
+"Couldn't change the screenshot location" = "스크린샷 저장 위치를 바꾸지 못했습니다";
+"Shortcut" = "단축키";
+"Show/hide" = "보기/숨기기";
+"Press keys…" = "키를 누르세요…";
+"Default" = "기본값";
+"Grid" = "격자";
+"Thumbnail size" = "썸네일 크기";
+"Behavior" = "동작";
+"Hide when clicking elsewhere" = "다른 곳을 클릭하면 숨기기";
+"Available only when installed as an .app" = ".app으로 설치했을 때만 쓸 수 있습니다";
+"Space Quick Look · ↩ or double-click open · ⌘C copy files · ⇧⌘C copy paths\n⌘⌫ move to Trash · ⌘A select all · ⇧⌘R show in Finder · drag out to share · Esc hide" = "Space 미리보기 · ↩ 또는 더블클릭 열기 · ⌘C 파일 복사 · ⇧⌘C 경로 복사\n⌘⌫ 휴지통 · ⌘A 모두 선택 · ⇧⌘R Finder에서 보기 · 끌어서 보내기 · Esc 숨기기";
