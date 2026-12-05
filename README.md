@@ -71,7 +71,9 @@ To start Shotpad at login, open Settings (the gear in the panel, or the menu bar
 | <kbd>Space</kbd> | Quick Look the selection (<kbd>Space</kbd> again closes it) |
 | <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> | Move the selection (add <kbd>⇧</kbd> to extend it) |
 | <kbd>⌘</kbd> <kbd>A</kbd> | Select all |
+| Drag on empty space in the grid | Select the screenshots inside the box |
 | Drag | Copy the selected files into another app |
+| Drag the top bar | Move the panel |
 | <kbd>⌘</kbd> <kbd>C</kbd> | Copy the files |
 | <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd> | Copy their full paths |
 | <kbd>Return</kbd> / double-click / <kbd>⌘</kbd> <kbd>O</kbd> | Open in the default app |
