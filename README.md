@@ -38,6 +38,14 @@ Shotpad is a sibling of [Quotepad](https://github.com/Ohjackson/Quotepad) (<kbd>
 
 Requires macOS 13 or later.
 
+### Download
+
+1. Download `Shotpad-<version>.dmg` from [Releases](https://github.com/Ohjackson/Shotpad/releases).
+2. Open it and drag **Shotpad** onto **Applications**.
+3. Shotpad isn't notarized by Apple yet, so the first launch is blocked. Open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. You only need to do this once.
+
+Look for the capture-corners icon in the menu bar, then press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>'</kbd>.
+
 ### Build from source
 
 You need the Xcode Command Line Tools (`xcode-select --install`).
