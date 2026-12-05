@@ -24,6 +24,21 @@ final class OverlayPanel: NSPanel {
     override var canBecomeKey: Bool { true }
 }
 
+/// The panel's root view. Dragging the header (anything above `headerBottom`) moves the panel;
+/// the grid below keeps its own mouse handling, so dragging there draws a selection rectangle.
+final class PanelContentView: NSView {
+    weak var headerBottom: NSView?
+
+    override func mouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        if let headerBottom, point.y >= headerBottom.frame.minY {
+            window?.performDrag(with: event)
+        } else {
+            super.mouseDown(with: event)
+        }
+    }
+}
+
 /// A borderless symbol button for the header.
 final class IconButton: NSButton {
     var onClick: (() -> Void)?
@@ -226,7 +241,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             backing: .buffered,
             defer: false
         )
-        panel.isMovableByWindowBackground = true
+        // Only the header moves the panel (see PanelContentView); the grid's background is for selecting.
+        panel.isMovableByWindowBackground = false
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.isReleasedWhenClosed = false
@@ -236,7 +252,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         panel.delegate = self
         panel.minSize = NSSize(width: 360, height: 260)
 
-        let container = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height))
+        let container = PanelContentView(frame: NSRect(x: 0, y: 0, width: width, height: height))
         panel.contentView = container
 
         let background = NSVisualEffectView(frame: container.bounds)
@@ -265,6 +281,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
         let separator = NSBox()
         separator.boxType = .separator
+        container.headerBottom = separator
 
         statusLabel = NSTextField(labelWithString: "")
         statusLabel.font = .systemFont(ofSize: 11)
