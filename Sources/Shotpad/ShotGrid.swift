@@ -62,6 +62,11 @@ final class ShotGrid: NSObject, NSCollectionViewDataSource, NSCollectionViewDele
     private let layout = NSCollectionViewFlowLayout()
 
     private(set) var shots: [Shot] = []
+    /// Files left out by "screenshots only".
+    private(set) var hiddenCount = 0
+    var screenshotsOnly = false {
+        didSet { if screenshotsOnly != oldValue { reload() } }
+    }
     private(set) var folder: URL?
     private var watcher: FolderWatcher?
 
@@ -132,8 +137,11 @@ final class ShotGrid: NSObject, NSCollectionViewDataSource, NSCollectionViewDele
     /// Lists the folder again, keeping the selection on the same files.
     func reload() {
         guard let folder else { return }
-        let newShots = ShotLibrary.scan(folder)
-        guard newShots != shots else { return }
+        let all = ShotLibrary.scan(folder)
+        let newShots = ShotLibrary.filter(all, screenshotsOnly: screenshotsOnly)
+        let hidden = all.count - newShots.count
+        guard newShots != shots || hidden != hiddenCount else { return }
+        hiddenCount = hidden
         let oldShots = shots
         let selected = selectedIndexes
         shots = newShots

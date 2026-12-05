@@ -5,6 +5,8 @@ struct Shot: Equatable {
     let url: URL
     /// When the file was created (falls back to its modification date).
     let date: Date
+    /// Taken with ⌘⇧3/4/5 (or looks like a macOS screen recording), as opposed to any other picture.
+    var isScreenCapture = false
 
     var name: String { url.lastPathComponent }
 }
@@ -34,6 +36,33 @@ enum ShotLibrary {
         }
     }
 
+    /// Names macOS gives screen recordings (recordings don't always carry the screen-capture mark).
+    static let recordingPrefixes = ["Screen Recording", "화면 기록"]
+    static let movieExtensions: Set<String> = ["mov", "mp4"]
+
+    /// macOS marks what ⌘⇧3/4/5 saves with `kMDItemIsScreenCapture` (an extended attribute), whatever
+    /// the file is called or the language is.
+    static func hasScreenCaptureMark(_ url: URL) -> Bool {
+        let name = "com.apple.metadata:kMDItemIsScreenCapture"
+        let size = getxattr(url.path, name, nil, 0, 0, 0)
+        guard size > 0 else { return false }
+        var data = Data(count: size)
+        let read = data.withUnsafeMutableBytes { getxattr(url.path, name, $0.baseAddress, size, 0, 0) }
+        guard read == size, let value = try? PropertyListSerialization.propertyList(from: data, format: nil) else { return true }
+        return (value as? NSNumber)?.boolValue ?? true
+    }
+
+    static func isScreenCapture(_ url: URL) -> Bool {
+        if hasScreenCaptureMark(url) { return true }
+        let name = url.lastPathComponent
+        return movieExtensions.contains(url.pathExtension.lowercased()) && recordingPrefixes.contains { name.hasPrefix($0) }
+    }
+
+    /// With `screenshotsOnly`, other pictures in the folder (say, on the Desktop) are left out.
+    static func filter(_ shots: [Shot], screenshotsOnly: Bool) -> [Shot] {
+        screenshotsOnly ? shots.filter(\.isScreenCapture) : shots
+    }
+
     static let resourceKeys: [URLResourceKey] = [.creationDateKey, .contentModificationDateKey, .isRegularFileKey]
 
     /// The folder's screenshots, newest first. Not recursive. A missing folder lists nothing.
@@ -46,7 +75,7 @@ enum ShotLibrary {
                   let values = try? url.resourceValues(forKeys: Set(resourceKeys)),
                   values.isRegularFile == true else { return nil }
             let date = values.creationDate ?? values.contentModificationDate ?? .distantPast
-            return Shot(url: url.standardizedFileURL, date: date)
+            return Shot(url: url.standardizedFileURL, date: date, isScreenCapture: isScreenCapture(url))
         }
         return sorted(shots)
     }
