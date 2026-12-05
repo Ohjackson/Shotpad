@@ -103,14 +103,26 @@ enum LoginItem {
     }
 }
 
-/// Where macOS saves ⌘⇧3/4/5 screenshots (`com.apple.screencapture location`).
+/// Where macOS saves ⌘⇧3/4/5 screenshots and screen recordings.
+///
+/// macOS 26 and later read `location-screenshot` and `location-screenrecording`; earlier versions
+/// read `location`. Shotpad writes all three, and reads the one this macOS uses.
 enum ScreenCaptureLocation {
     static let domain = "com.apple.screencapture" as CFString
+    static let legacyKey = "location"
+    static let screenshotKey = "location-screenshot"
+    static let recordingKey = "location-screenrecording"
+
+    /// The key this macOS reads for screenshots.
+    static var activeKey: String {
+        if #available(macOS 26, *) { return screenshotKey }
+        return legacyKey
+    }
 
     /// Nil when it was never changed (macOS then saves to the Desktop).
     static var current: URL? {
         CFPreferencesAppSynchronize(domain)
-        guard let path = CFPreferencesCopyAppValue("location" as CFString, domain) as? String, !path.isEmpty else { return nil }
+        guard let path = CFPreferencesCopyAppValue(activeKey as CFString, domain) as? String, !path.isEmpty else { return nil }
         return URL(fileURLWithPath: (path as NSString).expandingTildeInPath, isDirectory: true)
     }
 
@@ -118,12 +130,16 @@ enum ScreenCaptureLocation {
         current?.standardizedFileURL.path == folder.standardizedFileURL.path
     }
 
-    /// `defaults write com.apple.screencapture location <folder>`, then restarts SystemUIServer so
-    /// the next screenshot goes there. Returns an error message, or nil on success.
+    /// `defaults write com.apple.screencapture location-screenshot <folder>` (plus the recording and
+    /// pre-macOS 26 keys), then restarts the processes that may have the old place cached, so the
+    /// next screenshot goes there. Returns an error message, or nil on success.
     static func set(to folder: URL) -> String? {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try run("/usr/bin/defaults", ["write", "com.apple.screencapture", "location", folder.path])
+            for key in [screenshotKey, recordingKey, legacyKey] {
+                try run("/usr/bin/defaults", ["write", "com.apple.screencapture", key, "-string", folder.path])
+            }
+            try? run("/usr/bin/killall", ["screencaptureui"])
             try? run("/usr/bin/killall", ["SystemUIServer"])
             return nil
         } catch {

@@ -209,7 +209,7 @@ final class SettingsViewController: NSViewController {
         let folder = settings.folder
         let alert = NSAlert()
         alert.messageText = String(localized: "Save screenshots to \(folder.abbreviatedPath)?")
-        alert.informativeText = String(localized: "Shotpad runs `defaults write com.apple.screencapture location` and restarts the menu bar (SystemUIServer). ⌘⇧3, ⌘⇧4 and ⌘⇧5 then save here.")
+        alert.informativeText = String(localized: "Shotpad sets the screenshot location with `defaults write com.apple.screencapture` and restarts the menu bar (SystemUIServer). ⌘⇧3, ⌘⇧4 and ⌘⇧5 then save here.")
         alert.addButton(withTitle: String(localized: "Change"))
         alert.addButton(withTitle: String(localized: "Cancel"))
         alert.window.level = .modalPanel

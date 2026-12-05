@@ -82,7 +82,7 @@ Shotpad lists PNG, JPEG, HEIC, TIFF, GIF, BMP, WebP and PDF files, plus screen r
 
 ### Settings
 
-- **Folder.** The folder to show (default `~/Desktop/screenshot`). **Save macOS Screenshots Here** runs `defaults write com.apple.screencapture location <folder>` and restarts the menu bar (`SystemUIServer`), so <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>3</kbd>/<kbd>4</kbd>/<kbd>5</kbd> save there. Settings shows where macOS saves screenshots now.
+- **Folder.** The folder to show (default `~/Desktop/screenshot`). **Save macOS Screenshots Here** runs `defaults write com.apple.screencapture location-screenshot <folder>` (macOS 26 and later; also `location-screenrecording`, and `location` for earlier versions) and restarts the menu bar (`SystemUIServer`), so <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>3</kbd>/<kbd>4</kbd>/<kbd>5</kbd> save there. Settings shows where macOS saves screenshots now.
 - **Shortcut.** Click the shortcut and press a new one (it needs <kbd>⌘</kbd>, <kbd>⌃</kbd> or <kbd>⌥</kbd>, or a function key). <kbd>Esc</kbd> cancels; **Default** brings back <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>'</kbd>.
 - **Thumbnail size**, **Hide when clicking elsewhere**, **Open at Login**.
 

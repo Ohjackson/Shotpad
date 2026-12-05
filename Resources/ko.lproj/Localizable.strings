@@ -38,7 +38,7 @@
 "macOS now saves screenshots to %@." = "지금 macOS는 스크린샷을 %@에 저장합니다.";
 "the Desktop" = "데스크탑";
 "Save screenshots to %@?" = "스크린샷을 %@에 저장할까요?";
-"Shotpad runs `defaults write com.apple.screencapture location` and restarts the menu bar (SystemUIServer). ⌘⇧3, ⌘⇧4 and ⌘⇧5 then save here." = "Shotpad가 `defaults write com.apple.screencapture location`을 실행하고 메뉴 막대(SystemUIServer)를 다시 시작합니다. 그 뒤로 ⌘⇧3, ⌘⇧4, ⌘⇧5가 이 폴더에 저장합니다.";
+"Shotpad sets the screenshot location with `defaults write com.apple.screencapture` and restarts the menu bar (SystemUIServer). ⌘⇧3, ⌘⇧4 and ⌘⇧5 then save here." = "Shotpad가 `defaults write com.apple.screencapture`로 스크린샷 저장 위치를 바꾸고 메뉴 막대(SystemUIServer)를 다시 시작합니다. 그 뒤로 ⌘⇧3, ⌘⇧4, ⌘⇧5가 이 폴더에 저장합니다.";
 "Change" = "바꾸기";
 "Cancel" = "취소";
 "Couldn't change the screenshot location" = "스크린샷 저장 위치를 바꾸지 못했습니다";
