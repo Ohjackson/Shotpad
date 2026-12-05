@@ -4,7 +4,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 APP="build.noindex/Shotpad.app" # .noindex keeps Spotlight from listing a second copy
-VERSION="1.0"
+VERSION="1.0.1"
 
 swift build -c release
 
