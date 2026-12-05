@@ -43,7 +43,8 @@ Requires macOS 13 or later.
 You need the Xcode Command Line Tools (`xcode-select --install`).
 
 ```bash
-cd Shotpad   # this folder
+git clone https://github.com/Ohjackson/Shotpad.git
+cd Shotpad
 ./scripts/build-app.sh --install   # builds and installs to /Applications
 ./scripts/make-dmg.sh              # or: builds build.noindex/Shotpad-<version>.dmg
 ```
