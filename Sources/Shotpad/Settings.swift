@@ -17,6 +17,7 @@ final class Settings {
         static let lastFrame = "lastFrame"
         static let screenshotsOnly = "screenshotsOnly"
         static let dismissedHint = "dismissedHint"
+        static let showMenuBarIcon = "showMenuBarIcon"
     }
 
     static let desktop = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop", isDirectory: true)
@@ -30,6 +31,7 @@ final class Settings {
             Key.hotKeyCode: HotKey.standard.keyCode,
             Key.hotKeyModifiers: HotKey.standard.modifiers,
             Key.thumbnailSize: 128.0,
+            Key.showMenuBarIcon: true,
         ])
     }
 
@@ -72,6 +74,12 @@ final class Settings {
     var dismissedHint: String? {
         get { defaults.string(forKey: Key.dismissedHint) }
         set { defaults.set(newValue, forKey: Key.dismissedHint); changed() }
+    }
+
+    /// Hidden, Shotpad is reached with the shortcut, or by opening the app again (which brings the icon back).
+    var showMenuBarIcon: Bool {
+        get { defaults.bool(forKey: Key.showMenuBarIcon) }
+        set { defaults.set(newValue, forKey: Key.showMenuBarIcon); changed() }
     }
 
     var hideOnFocusLoss: Bool {

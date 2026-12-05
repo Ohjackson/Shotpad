@@ -65,3 +65,11 @@
 "Close" = "닫기";
 "%lld other files hidden" = "다른 파일 %lld개 숨김";
 "No screenshots here.\nOther pictures are hidden: turn off “Show screenshots only” in Settings (⌘,) to see them." = "여기에는 스크린샷이 없습니다.\n다른 이미지는 숨겨져 있습니다. 보려면 설정(⌘,)에서 “스크린샷만 보기”를 끄세요.";
+
+/* Menu bar icon */
+"Hide Menu Bar Icon…" = "메뉴 막대 아이콘 숨기기…";
+"Hide the menu bar icon?" = "메뉴 막대 아이콘을 숨길까요?";
+"Shotpad keeps running. Open it with %@, and find Settings behind the gear in the panel. To bring the icon back, turn it on in Settings or open Shotpad again from Applications." = "Shotpad는 계속 실행됩니다. %@로 열 수 있고, 설정은 패널의 톱니바퀴에 있습니다. 아이콘을 다시 보려면 설정에서 켜거나, 응용 프로그램 폴더에서 Shotpad를 다시 여세요.";
+"Hide" = "숨기기";
+"Show icon in the menu bar" = "메뉴 막대에 아이콘 보기";
+"Hidden, open Shotpad with %@ or by opening the app again." = "숨겨도 %@ 또는 앱을 다시 열어 Shotpad를 열 수 있습니다.";

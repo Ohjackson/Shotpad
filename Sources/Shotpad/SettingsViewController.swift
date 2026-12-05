@@ -76,6 +76,8 @@ final class SettingsViewController: NSViewController {
                                       maxValue: Settings.thumbnailSizeRange.upperBound, target: nil, action: nil)
     private let hideCheckbox = NSButton(checkboxWithTitle: String(localized: "Hide when clicking elsewhere"), target: nil, action: nil)
     private let loginCheckbox = NSButton(checkboxWithTitle: String(localized: "Open at Login"), target: nil, action: nil)
+    private let menuBarIconCheckbox = NSButton(checkboxWithTitle: String(localized: "Show icon in the menu bar"), target: nil, action: nil)
+    private let menuBarIconNote = NSTextField(wrappingLabelWithString: "")
 
     override func loadView() {
         wireControls()
@@ -106,6 +108,8 @@ final class SettingsViewController: NSViewController {
         header(String(localized: "Behavior"))
         row(hideCheckbox)
         row(loginCheckbox)
+        row(menuBarIconCheckbox)
+        row(menuBarIconNote)
 
         let grid = NSGridView(views: rows)
         grid.rowSpacing = 9
@@ -176,6 +180,11 @@ final class SettingsViewController: NSViewController {
         hideCheckbox.action = #selector(hideChanged)
         loginCheckbox.target = self
         loginCheckbox.action = #selector(loginChanged)
+        menuBarIconCheckbox.target = self
+        menuBarIconCheckbox.action = #selector(menuBarIconChanged)
+        menuBarIconNote.font = .systemFont(ofSize: 11)
+        menuBarIconNote.textColor = .secondaryLabelColor
+        menuBarIconNote.preferredMaxLayoutWidth = 260
     }
 
     private func reloadControls() {
@@ -204,6 +213,8 @@ final class SettingsViewController: NSViewController {
         hotKeyRecorder.hotKey = settings.hotKey
         sizeSlider.doubleValue = settings.thumbnailSize
         hideCheckbox.state = settings.hideOnFocusLoss ? .on : .off
+        menuBarIconCheckbox.state = settings.showMenuBarIcon ? .on : .off
+        menuBarIconNote.stringValue = String(localized: "Hidden, open Shotpad with \(settings.hotKey.displayString) or by opening the app again.")
         loginCheckbox.isEnabled = LoginItem.isAvailable
         loginCheckbox.state = LoginItem.isEnabled ? .on : .off
         loginCheckbox.toolTip = LoginItem.isAvailable ? nil : String(localized: "Available only when installed as an .app")
@@ -263,6 +274,10 @@ final class SettingsViewController: NSViewController {
 
     @objc private func hideChanged() {
         settings.hideOnFocusLoss = hideCheckbox.state == .on
+    }
+
+    @objc private func menuBarIconChanged() {
+        settings.showMenuBarIcon = menuBarIconCheckbox.state == .on
     }
 
     @objc private func loginChanged() {

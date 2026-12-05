@@ -107,6 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             }
         }
         toggleMenuItem?.title = String(localized: "Show/Hide Screenshots (\(settings.hotKey.displayString))")
+        statusItem?.isVisible = settings.showMenuBarIcon
         updateHeader()
     }
 
@@ -166,6 +167,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         menu.addItem(NSMenuItem(title: String(localized: "Settings… (⌘,)"), action: #selector(openSettings), keyEquivalent: ""))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(title: String(localized: "Open at Login"), action: #selector(toggleLaunchAtLogin), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: String(localized: "Hide Menu Bar Icon…"), action: #selector(hideMenuBarIcon), keyEquivalent: ""))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(title: String(localized: "Quit"), action: #selector(quit), keyEquivalent: "q"))
         statusItem.menu = menu
@@ -187,6 +189,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let folder = Settings.shared.folder
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         NSWorkspace.shared.open(folder)
+    }
+
+    /// Explains how to get back first: the shortcut, or opening Shotpad again.
+    @objc func hideMenuBarIcon() {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Hide the menu bar icon?")
+        alert.informativeText = String(localized: "Shotpad keeps running. Open it with \(Settings.shared.hotKey.displayString), and find Settings behind the gear in the panel. To bring the icon back, turn it on in Settings or open Shotpad again from Applications.")
+        alert.addButton(withTitle: String(localized: "Hide"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        NSApp.activate(ignoringOtherApps: true)
+        alert.window.level = .modalPanel
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        Settings.shared.showMenuBarIcon = false
+    }
+
+    /// Opening Shotpad again (Finder, Spotlight, Launchpad) while it runs: bring the icon back and show the panel.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !Settings.shared.showMenuBarIcon { Settings.shared.showMenuBarIcon = true }
+        showOverlay()
+        return false
     }
 
     @objc func quit() {
