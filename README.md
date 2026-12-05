@@ -29,8 +29,10 @@ Shotpad is a sibling of [Quotepad](https://github.com/Ohjackson/Quotepad) (<kbd>
 - **Drag out.** Drag one or several screenshots into Finder, a browser, Slack, Mail, a terminal or any app that takes files. They go out as copies; the originals stay put. The panel stays open while you drag.
 - **Copy, open, trash.** <kbd>⌘</kbd> <kbd>C</kbd> copies the files (pastes into chat apps, Finder and image editors), <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd> copies their paths, <kbd>Return</kbd> or a double-click opens them, <kbd>⌘</kbd> <kbd>⌫</kbd> moves them to the Trash. Right-click for the same commands plus **Show in Finder**.
 - **Always current.** The folder is watched: a new screenshot shows up the moment macOS saves it, and deleted ones disappear.
-- **Screenshot location in one click.** Settings can point macOS's own screenshots (<kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>3</kbd>/<kbd>4</kbd>/<kbd>5</kbd>) at the folder Shotpad shows.
-- **Stays out of the way.** Lives in the menu bar, hides when you click elsewhere (optional), remembers its size and place.
+- **Works out of the box.** Shotpad shows wherever macOS saves your screenshots (the Desktop, unless you changed it) and follows it if that changes. No setup needed.
+- **Screenshots only.** macOS marks what <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>3</kbd>/<kbd>4</kbd>/<kbd>5</kbd> save, so on a busy Desktop Shotpad shows just your screenshots and screen recordings, whatever they're named.
+- **Guides you to a tidy folder.** If screenshots land on the Desktop, a note above the grid offers to save them to a folder of their own (`~/Desktop/screenshot`) in one click. If you pick a folder macOS doesn't save to, it tells you and offers to fix that.
+- **Stays out of the way.** Lives in the menu bar, hides when you click elsewhere (optional), remembers its size and place. You can hide the menu bar icon too and open Shotpad with the shortcut alone.
 - **No special permissions.** Shotpad never captures the screen itself, so it doesn't ask for Screen Recording. It only reads the folder you point it at.
 - **Tiny.** One Swift package with AppKit and nothing else.
 
@@ -57,7 +59,7 @@ cd Shotpad
 ./scripts/make-dmg.sh              # or: builds build.noindex/Shotpad-<version>.dmg
 ```
 
-The first time Shotpad reads the default folder, macOS asks whether it may access your **Desktop** folder (the default folder is `~/Desktop/screenshot`). Click **Allow**. If you have an Apple Development certificate, the build script signs with it so macOS remembers the answer across rebuilds.
+The first time Shotpad reads your screenshots, macOS asks whether it may access your **Desktop** folder (that's where screenshots are saved unless you changed it). Click **Allow**. If you have an Apple Development certificate, the build script signs with it so macOS remembers the answer across rebuilds.
 
 To start Shotpad at login, open Settings (the gear in the panel, or the menu bar icon) and turn on **Open at Login**.
 
@@ -78,13 +80,15 @@ To start Shotpad at login, open Settings (the gear in the panel, or the menu bar
 | <kbd>⌘</kbd> <kbd>,</kbd> | Settings |
 | <kbd>Esc</kbd> / <kbd>⌘</kbd> <kbd>W</kbd> | Hide the panel |
 
-Shotpad lists PNG, JPEG, HEIC, TIFF, GIF, BMP, WebP and PDF files, plus screen recordings (MOV, MP4). It doesn't look into subfolders.
+Shotpad lists PNG, JPEG, HEIC, TIFF, GIF, BMP, WebP and PDF files, plus screen recordings (MOV, MP4). It doesn't look into subfolders. With **Show screenshots only** on, it lists files macOS marked as screen captures (`kMDItemIsScreenCapture`), plus recordings named like macOS names them ("Screen Recording …").
 
 ### Settings
 
-- **Folder.** The folder to show (default `~/Desktop/screenshot`). **Save macOS Screenshots Here** runs `defaults write com.apple.screencapture location-screenshot <folder>` (macOS 26 and later; also `location-screenrecording`, and `location` for earlier versions) and restarts the menu bar (`SystemUIServer`), so <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>3</kbd>/<kbd>4</kbd>/<kbd>5</kbd> save there. Settings shows where macOS saves screenshots now.
+- **Folder.** **Where macOS saves screenshots** (the default) follows macOS's screenshot location; **A folder I choose** shows a folder of your own. When the two don't match, or screenshots land on the Desktop, a button (and the note above the grid) sets the screenshot location: it runs `defaults write com.apple.screencapture location-screenshot <folder>` (macOS 26 and later; also `location-screenrecording`, and `location` for earlier versions) and restarts the menu bar (`SystemUIServer`), so <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>3</kbd>/<kbd>4</kbd>/<kbd>5</kbd> save there. Settings shows where macOS saves screenshots now.
+- **Show screenshots only.** On by default when the folder is the Desktop, off for a folder of its own.
 - **Shortcut.** Click the shortcut and press a new one (it needs <kbd>⌘</kbd>, <kbd>⌃</kbd> or <kbd>⌥</kbd>, or a function key). <kbd>Esc</kbd> cancels; **Default** brings back <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>'</kbd>.
 - **Thumbnail size**, **Hide when clicking elsewhere**, **Open at Login**.
+- **Show icon in the menu bar.** Turn it off (or choose **Hide Menu Bar Icon…** in the icon's menu) to keep the menu bar clean. Shotpad keeps running: open it with the shortcut, and find Settings behind the gear in the panel. Opening Shotpad again from Applications brings the icon back.
 
 > [!TIP]
 > macOS holds a new screenshot in its floating thumbnail (bottom-right corner) for a few seconds before saving it. To have it in Shotpad immediately, press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>5</kbd> → **Options** and turn off **Show Floating Thumbnail**.
