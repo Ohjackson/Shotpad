@@ -29,14 +29,10 @@
 
 /* Settings */
 "Folder" = "폴더";
-"Watch" = "보여 줄 폴더";
 "Choose…" = "선택…";
 "Choose" = "선택";
 "Choose the folder Shotpad shows." = "Shotpad에서 보여 줄 폴더를 고르세요.";
 "Save macOS Screenshots Here" = "macOS 스크린샷을 이 폴더에 저장";
-"✓ macOS already saves screenshots to this folder." = "✓ macOS가 이미 이 폴더에 스크린샷을 저장합니다.";
-"macOS now saves screenshots to %@." = "지금 macOS는 스크린샷을 %@에 저장합니다.";
-"the Desktop" = "데스크탑";
 "Save screenshots to %@?" = "스크린샷을 %@에 저장할까요?";
 "Shotpad sets the screenshot location with `defaults write com.apple.screencapture` and restarts the menu bar (SystemUIServer). ⌘⇧3, ⌘⇧4 and ⌘⇧5 then save here." = "Shotpad가 `defaults write com.apple.screencapture`로 스크린샷 저장 위치를 바꾸고 메뉴 막대(SystemUIServer)를 다시 시작합니다. 그 뒤로 ⌘⇧3, ⌘⇧4, ⌘⇧5가 이 폴더에 저장합니다.";
 "Change" = "바꾸기";
@@ -52,3 +48,20 @@
 "Hide when clicking elsewhere" = "다른 곳을 클릭하면 숨기기";
 "Available only when installed as an .app" = ".app으로 설치했을 때만 쓸 수 있습니다";
 "Space Quick Look · ↩ or double-click open · ⌘C copy files · ⇧⌘C copy paths\n⌘⌫ move to Trash · ⌘A select all · ⇧⌘R show in Finder · drag out to share · Esc hide" = "Space 미리보기 · ↩ 또는 더블클릭 열기 · ⌘C 파일 복사 · ⇧⌘C 경로 복사\n⌘⌫ 휴지통 · ⌘A 모두 선택 · ⇧⌘R Finder에서 보기 · 끌어서 보내기 · Esc 숨기기";
+
+/* Folder following and location hint */
+"Show" = "보여 줄 폴더";
+"Where macOS saves screenshots" = "macOS 스크린샷 저장 위치";
+"A folder I choose" = "직접 고른 폴더";
+"Shows the folder macOS saves screenshots to, and follows it if that changes." = "macOS가 스크린샷을 저장하는 폴더를 보여 주고, 저장 위치가 바뀌면 따라갑니다.";
+"✓ macOS saves screenshots to this folder." = "✓ macOS가 이 폴더에 스크린샷을 저장합니다.";
+"macOS saves screenshots to the Desktop, mixed in with everything else. Give them a folder of their own:" = "macOS가 스크린샷을 다른 파일과 섞어 데스크탑에 저장하고 있습니다. 전용 폴더를 만들어 보세요:";
+"Save Screenshots to %@" = "스크린샷을 %@에 저장";
+"macOS saves screenshots to %@, so new ones won't show up here." = "macOS가 스크린샷을 %@에 저장하고 있어서, 새 스크린샷이 여기에 나타나지 않습니다.";
+"Show screenshots only (taken with ⌘⇧3/4/5)" = "스크린샷만 보기 (⌘⇧3/4/5로 찍은 파일)";
+"Your screenshots are saved to the Desktop. Give them a folder of their own?" = "스크린샷이 데스크탑에 저장되고 있습니다. 전용 폴더에 모아 둘까요?";
+"Use %@" = "%@ 사용";
+"Save Screenshots Here" = "여기에 저장하기";
+"Close" = "닫기";
+"%lld other files hidden" = "다른 파일 %lld개 숨김";
+"No screenshots here.\nOther pictures are hidden: turn off “Show screenshots only” in Settings (⌘,) to see them." = "여기에는 스크린샷이 없습니다.\n다른 이미지는 숨겨져 있습니다. 보려면 설정(⌘,)에서 “스크린샷만 보기”를 끄세요.";

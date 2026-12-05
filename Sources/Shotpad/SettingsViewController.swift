@@ -63,9 +63,14 @@ final class HotKeyRecorder: NSButton {
 final class SettingsViewController: NSViewController {
     private let settings = Settings.shared
 
+    private let folderModePopup = NSPopUpButton(frame: .zero, pullsDown: false)
     private let folderLabel = NSTextField(labelWithString: "")
+    private lazy var chooseButton = smallButton(String(localized: "Choose…"), #selector(chooseFolder))
     private let screenshotStatus = NSTextField(wrappingLabelWithString: "")
-    private lazy var useForScreenshotsButton = smallButton(String(localized: "Save macOS Screenshots Here"), #selector(useForScreenshots))
+    private lazy var locationButton = smallButton("", #selector(fixLocation))
+    /// The grid row holding `locationButton`: hidden whole, so no gap is left.
+    private var locationRow: NSGridRow?
+    private let screenshotsOnlyCheckbox = NSButton(checkboxWithTitle: String(localized: "Show screenshots only (taken with ⌘⇧3/4/5)"), target: nil, action: nil)
     private let hotKeyRecorder = HotKeyRecorder()
     private let sizeSlider = NSSlider(value: 128, minValue: Settings.thumbnailSizeRange.lowerBound,
                                       maxValue: Settings.thumbnailSizeRange.upperBound, target: nil, action: nil)
@@ -88,9 +93,12 @@ final class SettingsViewController: NSViewController {
         func row(_ control: NSView) { rows.append([NSGridCell.emptyContentView, control]) }
 
         header(String(localized: "Folder"))
-        row(String(localized: "Watch"), hStack([folderLabel, smallButton(String(localized: "Choose…"), #selector(chooseFolder))], spacing: 8))
-        row(useForScreenshotsButton)
+        row(String(localized: "Show"), folderModePopup)
+        row(hStack([folderLabel, chooseButton], spacing: 8))
         row(screenshotStatus)
+        let locationRowIndex = rows.count
+        row(locationButton)
+        row(screenshotsOnlyCheckbox)
         header(String(localized: "Shortcut"))
         row(String(localized: "Show/hide"), hStack([hotKeyRecorder, smallButton(String(localized: "Default"), #selector(resetHotKey))], spacing: 6))
         header(String(localized: "Grid"))
@@ -106,6 +114,7 @@ final class SettingsViewController: NSViewController {
         for index in 0..<grid.numberOfRows {
             grid.row(at: index).yPlacement = .center
         }
+        locationRow = grid.row(at: locationRowIndex)
         for index in headerRows {
             let headerRow = grid.row(at: index)
             headerRow.mergeCells(in: NSRange(location: 0, length: 2))
@@ -119,7 +128,7 @@ final class SettingsViewController: NSViewController {
             """))
         shortcuts.font = .systemFont(ofSize: 11)
         shortcuts.textColor = .tertiaryLabelColor
-        shortcuts.preferredMaxLayoutWidth = 380
+        shortcuts.preferredMaxLayoutWidth = 400
 
         let divider = NSBox()
         divider.boxType = .separator
@@ -148,6 +157,11 @@ final class SettingsViewController: NSViewController {
     }
 
     private func wireControls() {
+        folderModePopup.addItems(withTitles: [String(localized: "Where macOS saves screenshots"), String(localized: "A folder I choose")])
+        folderModePopup.target = self
+        folderModePopup.action = #selector(folderModeChanged)
+        screenshotsOnlyCheckbox.target = self
+        screenshotsOnlyCheckbox.action = #selector(screenshotsOnlyChanged)
         folderLabel.lineBreakMode = .byTruncatingMiddle
         folderLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 200).isActive = true
         screenshotStatus.font = .systemFont(ofSize: 11)
@@ -166,16 +180,27 @@ final class SettingsViewController: NSViewController {
 
     private func reloadControls() {
         let folder = settings.folder
+        let follows = settings.followsScreenshotLocation
+        let saving = ScreenCaptureLocation.current ?? Settings.desktop
+        folderModePopup.selectItem(at: follows ? 0 : 1)
         folderLabel.stringValue = folder.abbreviatedPath
         folderLabel.toolTip = folder.path
-        if ScreenCaptureLocation.isSet(to: folder) {
-            screenshotStatus.stringValue = String(localized: "✓ macOS already saves screenshots to this folder.")
-            useForScreenshotsButton.isEnabled = false
-        } else {
-            let current = ScreenCaptureLocation.current?.abbreviatedPath ?? String(localized: "the Desktop")
-            screenshotStatus.stringValue = String(localized: "macOS now saves screenshots to \(current).")
-            useForScreenshotsButton.isEnabled = true
+        chooseButton.isHidden = follows
+        let hint = LocationHint.current(folder: folder, follows: follows, screenshotLocation: ScreenCaptureLocation.current)
+        switch hint {
+        case .savingToDesktop:
+            screenshotStatus.stringValue = String(localized: "macOS saves screenshots to the Desktop, mixed in with everything else. Give them a folder of their own:")
+            locationButton.title = String(localized: "Save Screenshots to \(Settings.suggestedFolder.abbreviatedPath)")
+        case .savingElsewhere:
+            screenshotStatus.stringValue = String(localized: "macOS saves screenshots to \(saving.abbreviatedPath), so new ones won't show up here.")
+            locationButton.title = String(localized: "Save macOS Screenshots Here")
+        case nil:
+            screenshotStatus.stringValue = follows
+                ? String(localized: "Shows the folder macOS saves screenshots to, and follows it if that changes.")
+                : String(localized: "✓ macOS saves screenshots to this folder.")
         }
+        locationRow?.isHidden = hint == nil
+        screenshotsOnlyCheckbox.state = settings.screenshotsOnly ? .on : .off
         hotKeyRecorder.hotKey = settings.hotKey
         sizeSlider.doubleValue = settings.thumbnailSize
         hideCheckbox.state = settings.hideOnFocusLoss ? .on : .off
@@ -200,23 +225,29 @@ final class SettingsViewController: NSViewController {
         openPanel.level = .modalPanel // above the floating grid panel
         NSApp.activate(ignoringOtherApps: true)
         if openPanel.runModal() == .OK, let url = openPanel.url {
-            settings.folder = url
+            settings.customFolder = url
         }
         reloadControls()
     }
 
-    @objc private func useForScreenshots() {
-        let folder = settings.folder
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Save screenshots to \(folder.abbreviatedPath)?")
-        alert.informativeText = String(localized: "Shotpad sets the screenshot location with `defaults write com.apple.screencapture` and restarts the menu bar (SystemUIServer). ⌘⇧3, ⌘⇧4 and ⌘⇧5 then save here.")
-        alert.addButton(withTitle: String(localized: "Change"))
-        alert.addButton(withTitle: String(localized: "Cancel"))
-        alert.window.level = .modalPanel
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-        if let message = ScreenCaptureLocation.set(to: folder) {
-            showAlert(String(localized: "Couldn't change the screenshot location"), message)
+    @objc private func folderModeChanged() {
+        if folderModePopup.indexOfSelectedItem == 0 {
+            settings.customFolder = nil
+            reloadControls()
+        } else {
+            chooseFolder()
         }
+    }
+
+    @objc private func screenshotsOnlyChanged() {
+        settings.screenshotsOnly = screenshotsOnlyCheckbox.state == .on
+    }
+
+    /// Points macOS screenshots at the shown folder, or at a folder of their own if they land on the Desktop.
+    @objc private func fixLocation() {
+        let folder = settings.folder
+        let target = settings.followsScreenshotLocation && Settings.isDesktop(folder) ? Settings.suggestedFolder : folder
+        askToSaveScreenshots(to: target)
         reloadControls()
     }
 

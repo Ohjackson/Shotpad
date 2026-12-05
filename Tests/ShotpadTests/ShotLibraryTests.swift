@@ -64,3 +64,43 @@ final class ShotLibraryTests: XCTestCase {
         XCTAssertEqual(HotKey(keyCode: kVK_F5, modifiers: 0).displayString, "F5")
     }
 }
+
+final class ScreenshotLocationTests: XCTestCase {
+    let desktop = Settings.desktop
+    let folder = URL(fileURLWithPath: "/Users/me/Desktop/screenshot", isDirectory: true)
+    let other = URL(fileURLWithPath: "/Users/me/Pictures", isDirectory: true)
+
+    func testFolderFollowsMacOSUnlessChosen() {
+        XCTAssertEqual(Settings.resolveFolder(custom: nil, screenshotLocation: nil), desktop)
+        XCTAssertEqual(Settings.resolveFolder(custom: nil, screenshotLocation: folder), folder)
+        XCTAssertEqual(Settings.resolveFolder(custom: other, screenshotLocation: folder), other)
+    }
+
+    func testLocationHint() {
+        // Following macOS, which saves to the Desktop: suggest a folder of their own.
+        XCTAssertEqual(LocationHint.current(folder: desktop, follows: true, screenshotLocation: nil), .savingToDesktop)
+        XCTAssertEqual(LocationHint.current(folder: desktop, follows: true, screenshotLocation: desktop), .savingToDesktop)
+        XCTAssertNil(LocationHint.current(folder: folder, follows: true, screenshotLocation: folder))
+        // A chosen folder that macOS doesn't save to.
+        XCTAssertEqual(LocationHint.current(folder: other, follows: false, screenshotLocation: folder), .savingElsewhere(folder))
+        XCTAssertEqual(LocationHint.current(folder: other, follows: false, screenshotLocation: nil), .savingElsewhere(desktop))
+        XCTAssertNil(LocationHint.current(folder: folder, follows: false, screenshotLocation: folder))
+    }
+
+    func testScreenshotsOnlyFilter() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("ShotpadFilter-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        for name in ["marked.png", "photo.png", "Screen Recording 2026-12-05.mov", "clip.mov"] {
+            try Data([0x89]).write(to: dir.appendingPathComponent(name))
+        }
+        // What macOS writes on a screenshot: a binary plist `true`.
+        let mark = try PropertyListSerialization.data(fromPropertyList: true, format: .binary, options: 0)
+        let path = dir.appendingPathComponent("marked.png").path
+        XCTAssertEqual(mark.withUnsafeBytes { setxattr(path, "com.apple.metadata:kMDItemIsScreenCapture", $0.baseAddress, mark.count, 0, 0) }, 0)
+
+        let all = ShotLibrary.scan(dir)
+        XCTAssertEqual(Set(ShotLibrary.filter(all, screenshotsOnly: true).map(\.name)), ["marked.png", "Screen Recording 2026-12-05.mov"])
+        XCTAssertEqual(ShotLibrary.filter(all, screenshotsOnly: false).count, 4)
+    }
+}

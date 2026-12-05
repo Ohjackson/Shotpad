@@ -56,6 +56,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     var panel: OverlayPanel!
     var statusItem: NSStatusItem!
     let grid = ShotGrid()
+    let hintBar = HintBar()
+    var gridBelowHint: NSLayoutConstraint!
+    var gridBelowSeparator: NSLayoutConstraint!
     var titleLabel: NSTextField!
     var folderButton: NSButton!
     var statusLabel: NSTextField!
@@ -95,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     func applySettings() {
         let settings = Settings.shared
-        grid.setFolder(settings.folder)
+        applyFolder()
         grid.thumbnailSize = CGFloat(settings.thumbnailSize)
         if HotKeyCenter.shared.current != settings.hotKey, !HotKeyRecorder.isRecording {
             if !HotKeyCenter.shared.register(settings.hotKey) {
@@ -105,6 +108,50 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
         toggleMenuItem?.title = String(localized: "Show/Hide Screenshots (\(settings.hotKey.displayString))")
         updateHeader()
+    }
+
+    /// The followed folder can move whenever macOS's screenshot location changes, so this runs on every show too.
+    func applyFolder() {
+        let settings = Settings.shared
+        grid.setFolder(settings.folder)
+        grid.screenshotsOnly = settings.screenshotsOnly
+        updateHint()
+    }
+
+    // MARK: - Location hint
+
+    var currentHint: LocationHint? {
+        let settings = Settings.shared
+        guard ProcessInfo.processInfo.environment["SHOTPAD_FOLDER"] == nil else { return nil }
+        let hint = LocationHint.current(folder: settings.folder, follows: settings.followsScreenshotLocation,
+                                        screenshotLocation: ScreenCaptureLocation.current)
+        return hint?.id == settings.dismissedHint ? nil : hint
+    }
+
+    func updateHint() {
+        guard gridBelowHint != nil else { return }
+        switch currentHint {
+        case .savingToDesktop:
+            hintBar.show(String(localized: "Your screenshots are saved to the Desktop. Give them a folder of their own?"),
+                         action: String(localized: "Use \(Settings.suggestedFolder.abbreviatedPath)"))
+        case .savingElsewhere(let url):
+            hintBar.show(String(localized: "macOS saves screenshots to \(url.abbreviatedPath), so new ones won't show up here."),
+                         action: String(localized: "Save Screenshots Here"))
+        case nil:
+            hintBar.isHidden = true
+        }
+        gridBelowSeparator.isActive = hintBar.isHidden
+        gridBelowHint.isActive = !hintBar.isHidden
+    }
+
+    func hintAction() {
+        switch currentHint {
+        case .savingToDesktop: askToSaveScreenshots(to: Settings.suggestedFolder)
+        case .savingElsewhere: askToSaveScreenshots(to: Settings.shared.folder)
+        case nil: break
+        }
+        if panel.isVisible { panel.makeKey() }
+        applyFolder()
     }
 
     // MARK: - Menu bar item
@@ -209,7 +256,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         emptyLabel.font = .systemFont(ofSize: 13)
         emptyLabel.isHidden = true
 
-        let views: [NSView] = [icon, titleLabel, folderButton, finderButton, gearButton, separator, grid.scrollView, statusLabel, emptyLabel]
+        let views: [NSView] = [icon, titleLabel, folderButton, finderButton, gearButton, separator, hintBar, grid.scrollView, statusLabel, emptyLabel]
         for view in views {
             view.translatesAutoresizingMaskIntoConstraints = false
             container.addSubview(view)
@@ -229,7 +276,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             separator.topAnchor.constraint(equalTo: gearButton.bottomAnchor, constant: 8),
             separator.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             separator.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            grid.scrollView.topAnchor.constraint(equalTo: separator.bottomAnchor),
+            hintBar.topAnchor.constraint(equalTo: separator.bottomAnchor, constant: 8),
+            hintBar.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 12),
+            hintBar.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -12),
             grid.scrollView.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 4),
             grid.scrollView.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -4),
             grid.scrollView.bottomAnchor.constraint(equalTo: statusLabel.topAnchor, constant: -6),
@@ -240,6 +289,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             emptyLabel.centerYAnchor.constraint(equalTo: grid.scrollView.centerYAnchor),
             emptyLabel.widthAnchor.constraint(lessThanOrEqualTo: grid.scrollView.widthAnchor, constant: -40),
         ])
+
+        gridBelowSeparator = grid.scrollView.topAnchor.constraint(equalTo: separator.bottomAnchor)
+        gridBelowHint = grid.scrollView.topAnchor.constraint(equalTo: hintBar.bottomAnchor, constant: 2)
+        gridBelowSeparator.isActive = true
+        hintBar.isHidden = true
+        hintBar.onAction = { [weak self] in self?.hintAction() }
+        hintBar.onClose = { [weak self] in
+            Settings.shared.dismissedHint = self?.currentHint?.id
+        }
 
         grid.onChange = { [weak self] in self?.updateHeader() }
         grid.onDragEnded = { [weak self] in
@@ -269,11 +327,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let selected = grid.selectedShots.count
         var status = count == 1 ? String(localized: "1 item") : String(localized: "\(count) items")
         if selected > 0 { status = String(localized: "\(selected) of \(count) selected") }
+        if grid.hiddenCount > 0 { status += "  ·  " + String(localized: "\(grid.hiddenCount) other files hidden") }
         statusLabel.stringValue = status + "  ·  " + String(localized: "Space Quick Look · drag to share · ⌘C copy · ⌘⌫ Trash")
         if !grid.folderExists {
             emptyLabel.stringValue = String(localized: "The folder \(folder.abbreviatedPath) doesn't exist.\nChoose another one in Settings (⌘,).")
         } else {
-            emptyLabel.stringValue = String(localized: "No screenshots yet.\nPress ⌘⇧4 to take one: it shows up here.")
+            emptyLabel.stringValue = grid.hiddenCount > 0
+                ? String(localized: "No screenshots here.\nOther pictures are hidden: turn off “Show screenshots only” in Settings (⌘,) to see them.")
+                : String(localized: "No screenshots yet.\nPress ⌘⇧4 to take one: it shows up here.")
         }
         emptyLabel.isHidden = count > 0
     }
@@ -292,6 +353,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     func showOverlay() {
         let wasVisible = panel.isVisible
         if !wasVisible { positionPanelForShow() }
+        applyFolder()
         grid.reload()
         if !wasVisible, grid.selectedShots.isEmpty || grid.shots.first?.url != newestAtHide {
             grid.selectNewest()

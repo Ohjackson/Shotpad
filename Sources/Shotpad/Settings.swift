@@ -15,10 +15,13 @@ final class Settings {
         static let hotKeyModifiers = "hotKeyModifiers"
         static let thumbnailSize = "thumbnailSize"
         static let lastFrame = "lastFrame"
+        static let screenshotsOnly = "screenshotsOnly"
+        static let dismissedHint = "dismissedHint"
     }
 
-    static let defaultFolder = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Desktop/screenshot", isDirectory: true)
+    static let desktop = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop", isDirectory: true)
+    /// The folder Shotpad suggests for screenshots when macOS saves them to the cluttered Desktop.
+    static let suggestedFolder = desktop.appendingPathComponent("screenshot", isDirectory: true)
     static let thumbnailSizeRange: ClosedRange<Double> = 80...240
 
     private init() {
@@ -30,15 +33,45 @@ final class Settings {
         ])
     }
 
+    /// The folder chosen in Settings, or nil to follow wherever macOS saves screenshots.
+    var customFolder: URL? {
+        get { defaults.string(forKey: Key.folder).map { URL(fileURLWithPath: $0, isDirectory: true) } }
+        set {
+            if let newValue { defaults.set(newValue.path, forKey: Key.folder) } else { defaults.removeObject(forKey: Key.folder) }
+            changed()
+        }
+    }
+
+    var followsScreenshotLocation: Bool { customFolder == nil }
+
     /// The folder shown in the grid. `SHOTPAD_FOLDER` overrides it for a dev build.
     var folder: URL {
-        get {
-            if let override = ProcessInfo.processInfo.environment["SHOTPAD_FOLDER"] {
-                return URL(fileURLWithPath: (override as NSString).expandingTildeInPath, isDirectory: true)
-            }
-            return defaults.string(forKey: Key.folder).map { URL(fileURLWithPath: $0, isDirectory: true) } ?? Self.defaultFolder
+        if let override = ProcessInfo.processInfo.environment["SHOTPAD_FOLDER"] {
+            return URL(fileURLWithPath: (override as NSString).expandingTildeInPath, isDirectory: true)
         }
-        set { defaults.set(newValue.path, forKey: Key.folder); changed() }
+        return Self.resolveFolder(custom: customFolder, screenshotLocation: ScreenCaptureLocation.current)
+    }
+
+    /// A chosen folder wins; otherwise where macOS saves screenshots, which is the Desktop unless changed.
+    static func resolveFolder(custom: URL?, screenshotLocation: URL?) -> URL {
+        custom ?? screenshotLocation ?? desktop
+    }
+
+    /// Only files taken with ⌘⇧3/4/5. Unless set, on while showing the Desktop (where everything
+    /// else lives too) and off for a folder of its own.
+    var screenshotsOnly: Bool {
+        get { defaults.object(forKey: Key.screenshotsOnly) as? Bool ?? Self.isDesktop(folder) }
+        set { defaults.set(newValue, forKey: Key.screenshotsOnly); changed() }
+    }
+
+    static func isDesktop(_ url: URL) -> Bool {
+        url.standardizedFileURL.path == desktop.standardizedFileURL.path
+    }
+
+    /// The location hint the user closed (its `LocationHint.id`); it comes back if the situation changes.
+    var dismissedHint: String? {
+        get { defaults.string(forKey: Key.dismissedHint) }
+        set { defaults.set(newValue, forKey: Key.dismissedHint); changed() }
     }
 
     var hideOnFocusLoss: Bool {
@@ -159,6 +192,48 @@ enum ScreenCaptureLocation {
             ])
         }
     }
+}
+
+/// The note above the grid when new screenshots won't show up where the user expects them.
+enum LocationHint: Equatable {
+    /// macOS saves screenshots on the Desktop: suggest a folder of their own.
+    case savingToDesktop
+    /// The grid shows a chosen folder, but macOS saves screenshots somewhere else.
+    case savingElsewhere(URL)
+
+    var id: String {
+        switch self {
+        case .savingToDesktop: return "desktop"
+        case .savingElsewhere(let url): return "elsewhere:" + url.standardizedFileURL.path
+        }
+    }
+
+    static func current(folder: URL, follows: Bool, screenshotLocation: URL?) -> LocationHint? {
+        let saving = screenshotLocation ?? Settings.desktop
+        if follows {
+            return Settings.isDesktop(saving) ? .savingToDesktop : nil
+        }
+        return saving.standardizedFileURL.path == folder.standardizedFileURL.path ? nil : .savingElsewhere(saving)
+    }
+}
+
+/// Asks, then points ⌘⇧3/4/5 at `folder`. Returns true if it changed.
+@MainActor @discardableResult
+func askToSaveScreenshots(to folder: URL) -> Bool {
+    let alert = NSAlert()
+    alert.messageText = String(localized: "Save screenshots to \(folder.abbreviatedPath)?")
+    alert.informativeText = String(localized: "Shotpad sets the screenshot location with `defaults write com.apple.screencapture` and restarts the menu bar (SystemUIServer). ⌘⇧3, ⌘⇧4 and ⌘⇧5 then save here.")
+    alert.addButton(withTitle: String(localized: "Change"))
+    alert.addButton(withTitle: String(localized: "Cancel"))
+    NSApp.activate(ignoringOtherApps: true)
+    alert.window.level = .modalPanel
+    guard alert.runModal() == .alertFirstButtonReturn else { return false }
+    if let message = ScreenCaptureLocation.set(to: folder) {
+        showAlert(String(localized: "Couldn't change the screenshot location"), message)
+        return false
+    }
+    NotificationCenter.default.post(name: Settings.didChange, object: nil) // the followed folder moved
+    return true
 }
 
 func showAlert(_ title: String, _ message: String) {
